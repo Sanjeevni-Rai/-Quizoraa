@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Quizoraa - Create and play live quizzes with friends. Host interactive quiz games with real-time scoring and leaderboards.">
+    <title>Quizoraa - Live Quiz Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <div id="app">
+        <!-- Landing Page -->
+        <div id="landing-page" class="page active">
+            <div class="hero-background">
+                <div class="floating-shape shape-1"></div>
+                <div class="floating-shape shape-2"></div>
+                <div class="floating-shape shape-3"></div>
+                <div class="floating-shape shape-4"></div>
+            </div>
+
+            <header class="header">
+                <div class="logo">
+                    <span class="logo-icon">🧠</span>
+                    <span class="logo-text">Quizoraa</span>
+                </div>
+            </header>
+
+            <main class="hero">
+                <div class="hero-content">
+                    <h1 class="hero-title">
+                        <span class="gradient-text">Learn, Play, Win!</span>
+                    </h1>
+                    <p class="hero-subtitle">Create live quizzes, challenge friends, and climb the leaderboard. The
+                        ultimate quiz experience awaits!</p>
+
+                    <div class="cta-buttons">
+                        <button class="btn btn-host" onclick="showPage('host-create')">
+                            <span class="btn-icon">🎯</span>
+                            <span class="btn-content">
+                                <span class="btn-title">Host a Quiz</span>
+                                <span class="btn-desc">Create & manage games</span>
+                            </span>
+                        </button>
+                        <button class="btn btn-player" onclick="showPage('player-join')">
+                            <span class="btn-icon">🎮</span>
+                            <span class="btn-content">
+                                <span class="btn-title">Join Quiz</span>
+                                <span class="btn-desc">Enter PIN to play</span>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="hero-stats">
+                    <div class="stat-card">
+                        <span class="stat-number" id="total-quizzes">0</span>
+                        <span class="stat-label">Quizzes Created</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="total-players">0</span>
+                        <span class="stat-label">Players Joined</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="total-questions">0</span>
+                        <span class="stat-label">Questions Asked</span>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Host Create Quiz Page -->
+        <div id="host-create" class="page">
+            <header class="header">
+                <button class="back-btn" onclick="showPage('landing-page')">
+                    <span>←</span> Back
+                </button>
+                <div class="logo">
+                    <span class="logo-icon">🧠</span>
+                    <span class="logo-text">Quizoraa</span>
+                </div>
+            </header>
+
+            <main class="create-container">
+                <div class="create-card glass-card">
+                    <h2 class="card-title">
+                        <span class="title-icon">✨</span>
+                        Create Your Quiz
+                    </h2>
+
+                    <div class="form-group">
+                        <label for="quiz-title">Quiz Title</label>
+                        <input type="text" id="quiz-title" placeholder="e.g., Science Trivia Night" maxlength="50">
+                    </div>
+
+                    <div class="questions-section">
+                        <div class="section-header">
+                            <h3>Questions</h3>
+                            <button class="btn btn-add" onclick="addQuestion()">
+                                <span>+</span> Add Question
+                            </button>
+                        </div>
+                        <div id="questions-list"></div>
+                    </div>
+
+                    <button class="btn btn-primary btn-create-quiz" onclick="createQuiz()" disabled>
+                        <span class="btn-icon">🚀</span>
+                        Generate Quiz PIN
+                    </button>
+                </div>
+            </main>
+        </div>
+
+        <!-- Host Lobby Page -->
+        <div id="host-lobby" class="page">
+            <header class="header">
+                <div class="logo">
+                    <span class="logo-icon">🧠</span>
+                    <span class="logo-text">Quizoraa</span>
+                </div>
+            </header>
+
+            <main class="lobby-container">
+                <div class="pin-display glass-card">
+                    <p class="pin-label">Game PIN</p>
+                    <h1 class="pin-code" id="game-pin">------</h1>
+                    <p class="pin-instruction">Share this PIN with players to join!</p>
+                </div>
+
+                <div class="players-waiting glass-card">
+                    <h3><span class="waiting-icon">👥</span> Players Joined</h3>
+                    <div id="players-list" class="players-grid"></div>
+                    <p class="no-players" id="no-players-msg">Waiting for players to join...</p>
+                </div>
+
+                <button class="btn btn-primary btn-start-game" onclick="startGame()" id="start-game-btn" disabled>
+                    <span class="btn-icon">▶️</span>
+                    Start Game
+                </button>
+            </main>
+        </div>
+
+        <!-- Host Control Page -->
+        <div id="host-control" class="page">
+            <header class="header header-game">
+                <div class="game-info">
+                    <span class="question-counter" id="host-question-counter">Question 1/5</span>
+                </div>
+                <div class="timer-display">
+                    <div class="timer-circle" id="host-timer-circle">
+                        <span id="host-timer">30</span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="game-container host-game">
+                <div class="question-card glass-card">
+                    <h2 class="question-text" id="host-question-text">Loading question...</h2>
+                </div>
+
+                <div class="answers-grid host-answers" id="host-answers-grid">
+                    <div class="answer-card answer-a"><span class="answer-icon">▲</span><span
+                            class="answer-text"></span></div>
+                    <div class="answer-card answer-b"><span class="answer-icon">◆</span><span
+                            class="answer-text"></span></div>
+                    <div class="answer-card answer-c"><span class="answer-icon">●</span><span
+                            class="answer-text"></span></div>
+                    <div class="answer-card answer-d"><span class="answer-icon">■</span><span
+                            class="answer-text"></span></div>
+                </div>
+
+                <div class="host-controls">
+                    <div class="answers-count glass-card">
+                        <span class="count-number" id="answers-count">0</span>
+                        <span class="count-label">Answers</span>
+                    </div>
+                    <button class="btn btn-primary" id="next-question-btn" onclick="nextQuestion()">
+                        Next Question →
+                    </button>
+                </div>
+            </main>
+        </div>
+
+        <!-- Player Join Page -->
+        <div id="player-join" class="page">
+            <header class="header">
+                <button class="back-btn" onclick="showPage('landing-page')">
+                    <span>←</span> Back
+                </button>
+                <div class="logo">
+                    <span class="logo-icon">🧠</span>
+                    <span class="logo-text">Quizoraa</span>
+                </div>
+            </header>
+
+            <main class="join-container">
+                <div class="join-card glass-card">
+                    <h2 class="card-title">
+                        <span class="title-icon">🎮</span>
+                        Join a Quiz
+                    </h2>
+
+                    <div class="form-group">
+                        <label for="game-pin-input">Game PIN</label>
+                        <input type="text" id="game-pin-input" placeholder="Enter 6-digit PIN" maxlength="6"
+                            pattern="[0-9]*" inputmode="numeric">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="player-name">Your Nickname</label>
+                        <input type="text" id="player-name" placeholder="Enter your name" maxlength="20">
+                    </div>
+
+                    <button class="btn btn-primary btn-join" onclick="joinGame()">
+                        <span class="btn-icon">🚀</span>
+                        Join Game
+                    </button>
+
+                    <p class="error-message" id="join-error"></p>
+                </div>
+            </main>
+        </div>
+
+        <!-- Player Waiting Page -->
+        <div id="player-waiting" class="page">
+            <main class="waiting-container">
+                <div class="waiting-card glass-card">
+                    <div class="player-avatar" id="player-avatar">😎</div>
+                    <h2 id="waiting-player-name">Player</h2>
+                    <p class="waiting-message">You're in! Waiting for the host to start...</p>
+                    <div class="loading-dots">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Player Game Page -->
+        <div id="player-game" class="page">
+            <header class="header header-game">
+                <div class="player-score-display">
+                    <span class="score-label">Score</span>
+                    <span class="score-value" id="player-score">0</span>
+                </div>
+                <div class="timer-display">
+                    <div class="timer-circle" id="player-timer-circle">
+                        <span id="player-timer">30</span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="game-container player-game">
+                <div class="question-card glass-card">
+                    <h2 class="question-text" id="player-question-text">Loading question...</h2>
+                </div>
+
+                <div class="answers-grid player-answers" id="player-answers-grid">
+                    <button class="answer-btn answer-a" onclick="selectAnswer(0)">
+                        <span class="answer-icon">▲</span>
+                        <span class="answer-text"></span>
+                    </button>
+                    <button class="answer-btn answer-b" onclick="selectAnswer(1)">
+                        <span class="answer-icon">◆</span>
+                        <span class="answer-text"></span>
+                    </button>
+                    <button class="answer-btn answer-c" onclick="selectAnswer(2)">
+                        <span class="answer-icon">●</span>
+                        <span class="answer-text"></span>
+                    </button>
+                    <button class="answer-btn answer-d" onclick="selectAnswer(3)">
+                        <span class="answer-icon">■</span>
+                        <span class="answer-text"></span>
+                    </button>
+                </div>
+            </main>
+        </div>
+
+        <!-- Player Result Page (after each question) -->
+        <div id="player-result" class="page">
+            <main class="result-container">
+                <div class="result-card glass-card" id="result-card">
+                    <div class="result-icon" id="result-icon">✓</div>
+                    <h2 class="result-title" id="result-title">Correct!</h2>
+                    <div class="points-earned" id="points-earned">
+                        <span class="points-label">Points Earned</span>
+                        <span class="points-value">+1000</span>
+                    </div>
+                    <div class="total-score">
+                        <span class="total-label">Total Score</span>
+                        <span class="total-value" id="result-total-score">1000</span>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Scoreboard Page (between questions) -->
+        <div id="scoreboard" class="page">
+            <header class="header">
+                <div class="logo">
+                    <span class="logo-icon">🧠</span>
+                    <span class="logo-text">Quizoraa</span>
+                </div>
+            </header>
+
+            <main class="scoreboard-container">
+                <h2 class="scoreboard-title">
+                    <span class="title-icon">📊</span>
+                    Scoreboard
+                </h2>
+                <div class="scoreboard-list" id="scoreboard-list"></div>
+                <button class="btn btn-primary" onclick="continueGame()" id="continue-btn">
+                    Continue
+                </button>
+            </main>
+        </div>
+
+        <!-- Final Leaderboard Page -->
+        <div id="leaderboard" class="page">
+            <div class="confetti-container" id="confetti"></div>
+
+            <header class="header">
+                <div class="logo">
+                    <span class="logo-icon">🧠</span>
+                    <span class="logo-text">Quizoraa</span>
+                </div>
+            </header>
+
+            <main class="leaderboard-container">
+                <h1 class="leaderboard-title">
+                    <span class="trophy-icon">🏆</span>
+                    Final Results
+                </h1>
+
+                <div class="podium">
+                    <div class="podium-place second" id="podium-2">
+                        <div class="podium-avatar">🥈</div>
+                        <p class="podium-name">-</p>
+                        <p class="podium-score">0</p>
+                        <div class="podium-stand">2</div>
+                    </div>
+                    <div class="podium-place first" id="podium-1">
+                        <div class="podium-avatar">🥇</div>
+                        <p class="podium-name">-</p>
+                        <p class="podium-score">0</p>
+                        <div class="podium-stand">1</div>
+                    </div>
+                    <div class="podium-place third" id="podium-3">
+                        <div class="podium-avatar">🥉</div>
+                        <p class="podium-name">-</p>
+                        <p class="podium-score">0</p>
+                        <div class="podium-stand">3</div>
+                    </div>
+                </div>
+
+                <div class="full-leaderboard glass-card">
+                    <h3>All Players</h3>
+                    <div class="leaderboard-list" id="leaderboard-list"></div>
+                </div>
+
+                <div class="full-leaderboard glass-card global-leaderboard-section">
+                    <h3 class="global-title">🌍 Global Top Scorers</h3>
+                    <div class="leaderboard-list" id="global-leaderboard-list">
+                        <div class="loading-global">Loading top scorers...</div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="playAgain()">
+                    <span class="btn-icon">🔄</span>
+                    Play Again
+                </button>
+            </main>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs (Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <!-- Firebase Config -->
+    <script src="js/firebase-config.js"></script>
+
+    <script src="js/storage.js"></script>
+    <script src="js/quiz.js"></script>
+    <script src="js/host.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
